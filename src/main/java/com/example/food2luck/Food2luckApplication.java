@@ -9,5 +9,4 @@ public class Food2luckApplication {
 	public static void main(String[] args) {
 		SpringApplication.run(Food2luckApplication.class, args);
 	}
-
 }
