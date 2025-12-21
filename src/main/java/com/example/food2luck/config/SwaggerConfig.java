@@ -13,7 +13,7 @@ public class SwaggerConfig {
         return new OpenAPI()
                 .info(new Info()
                         .title("Food2Luck API")
-                        .description("푸드트럭 서비스 API 문서")
+                        .description("떴냐?떴다! API 문서")
                         .version("v1.0.0"));
     }
 }
