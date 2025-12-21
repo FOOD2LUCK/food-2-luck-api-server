@@ -1,11 +1,11 @@
-package truck.entity;
+package com.example.food2luck.truck.entity;
 
 import jakarta.persistence.*;
 import java.time.LocalDateTime;
 import org.hibernate.annotations.CreationTimestamp;
 
 @Entity
-@Table(name = "truck")
+@Table(name = "com/example/food2luck/truck")
 public class Truck { // DB 테이블과 1:1 매핑 객체
 
     @Id
