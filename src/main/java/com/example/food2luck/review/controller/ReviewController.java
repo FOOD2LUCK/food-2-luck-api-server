@@ -6,6 +6,8 @@ import com.example.food2luck.review.dto.ReviewSummaryResponse;
 import com.example.food2luck.review.service.ReviewService;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.security.core.Authentication;
+
 
 @RestController
 public class ReviewController {
@@ -18,10 +20,14 @@ public class ReviewController {
 
     @PostMapping("/reviews")
     @ResponseStatus(HttpStatus.CREATED)
-    public void createReview(@RequestBody ReviewRequest request) {
-        Long mockUserId = 1L;
-        reviewService.createReview(mockUserId, request);
+    public void createReview(
+            @RequestBody ReviewRequest request,
+            Authentication authentication
+    ) {
+        Long userId = (Long) authentication.getPrincipal();
+        reviewService.createReview(userId, request);
     }
+
 
     @GetMapping("/{truckId}/reviews")
     public ReviewListResponse getReviews(@PathVariable Long truckId) {

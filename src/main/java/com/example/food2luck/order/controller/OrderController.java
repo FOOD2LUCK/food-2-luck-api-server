@@ -10,6 +10,8 @@ import com.example.food2luck.order.service.OrderService;
 import com.example.food2luck.order.dto.OrderTicketResponse;
 import com.example.food2luck.order.dto.OrderStatusUpdateRequest;
 import com.example.food2luck.order.dto.OrderStatusUpdateResponse;
+import org.springframework.security.core.Authentication;
+
 
 @RestController
 @RequestMapping("/orders")
@@ -23,13 +25,17 @@ public class OrderController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public OrderCreateResponse createOrder(@RequestBody OrderCreateRequest req) {
+    public OrderCreateResponse createOrder(
+            @RequestBody OrderCreateRequest req,
+            Authentication authentication
+    ) {
+        Long userId = authentication != null
+                ? Long.parseLong(authentication.getPrincipal().toString())
+                : null;
 
-        // 로그인 붙기 전: 비회원 주문
-        Long mockUserId = null;
-
-        return orderService.createOrder(req, mockUserId);
+        return orderService.createOrder(req, userId);
     }
+
 
     @GetMapping("/{orderId}")
     public OrderTicketResponse getOrderTicket(
