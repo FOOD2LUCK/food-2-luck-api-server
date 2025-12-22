@@ -25,4 +25,11 @@ public class FavoriteController {
 
         return favoriteService.addFavorite(mockUserId, request);
     }
+
+    @DeleteMapping("/{truckId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void removeFavorite(@PathVariable Long truckId) {
+        Long mockUserId = 1L;
+        favoriteService.removeFavorite(mockUserId, truckId);
+    }
 }
