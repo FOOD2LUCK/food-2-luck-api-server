@@ -29,14 +29,21 @@ public class SecurityConfig {
 
         http
                 .csrf(csrf -> csrf.disable())
+                .cors(cors -> {})
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(
                                 "/oauth2/**",
+                                "/login/**",
                                 "/swagger-ui/**",
                                 "/v3/api-docs/**",
-                                "/login/**",
                                 "/h2-console/**"
                         ).permitAll()
+
+                        // CORS preflight
+                        .requestMatchers(org.springframework.http.HttpMethod.OPTIONS, "/**")
+                        .permitAll()
+
+                        // 나머지는 JWT 필수
                         .anyRequest().authenticated()
                 )
                 .oauth2Login(oauth -> oauth
@@ -47,4 +54,5 @@ public class SecurityConfig {
 
         return http.build();
     }
+
 }

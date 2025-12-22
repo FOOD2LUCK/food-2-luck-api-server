@@ -1,6 +1,7 @@
 package com.example.food2luck.security.oauth;
 
 import com.example.food2luck.auth.entity.Auth;
+import com.example.food2luck.auth.entity.Provider;
 import com.example.food2luck.auth.repository.AuthRepository;
 import com.example.food2luck.user.entity.User;
 import com.example.food2luck.user.repository.UserRepository;
@@ -8,8 +9,6 @@ import org.springframework.security.oauth2.client.userinfo.DefaultOAuth2UserServ
 import org.springframework.security.oauth2.client.userinfo.OAuth2UserRequest;
 import org.springframework.security.oauth2.core.user.OAuth2User;
 import org.springframework.stereotype.Service;
-
-import java.util.Map;
 
 @Service
 public class CustomOAuth2UserService extends DefaultOAuth2UserService {
@@ -35,7 +34,7 @@ public class CustomOAuth2UserService extends DefaultOAuth2UserService {
 
         Auth auth = authRepository
                 .findByProviderAndProviderUserId(
-                        Auth.Provider.GOOGLE,
+                        Provider.GOOGLE,
                         providerUserId
                 )
                 .orElse(null);
@@ -50,7 +49,7 @@ public class CustomOAuth2UserService extends DefaultOAuth2UserService {
             authRepository.save(
                     new Auth(
                             user.getUserId(),
-                            Auth.Provider.GOOGLE,
+                            Provider.GOOGLE,
                             providerUserId,
                             email
                     )

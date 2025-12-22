@@ -38,14 +38,10 @@ public class Auth {
         this.createdAt = LocalDateTime.now();
     }
 
-    // ===== Getter =====
     public Long getAuthId() { return authId; }
     public Long getUserId() { return userId; }
     public Provider getProvider() { return provider; }
     public String getProviderUserId() { return providerUserId; }
     public String getEmail() { return email; }
-
-    public enum Provider {
-        GOOGLE, KAKAO
-    }
 }
+
