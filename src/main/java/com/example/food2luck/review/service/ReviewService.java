@@ -71,16 +71,13 @@ public class ReviewService {
 
     public ReviewSummaryResponse getReviewSummary(Long truckId) {
 
-        // 1️⃣ 트럭 존재 확인
         if (!truckRepository.existsById(truckId)) {
             throw new IllegalArgumentException("존재하지 않는 트럭입니다.");
         }
 
-        // 2️⃣ 리뷰 조회
         List<Review> reviews = reviewRepository.findByTruckId(truckId);
         int reviewCount = reviews.size();
 
-        // 3️⃣ 평균 평점
         double averageRating = 0.0;
         if (reviewCount > 0) {
             int sum = reviews.stream()
@@ -89,7 +86,6 @@ public class ReviewService {
             averageRating = Math.round((sum / (double) reviewCount) * 10) / 10.0;
         }
 
-        // 4️⃣ 리뷰 리스트 변환
         List<ReviewSummaryResponse.ReviewItem> items =
                 reviews.stream()
                         .map(r -> new ReviewSummaryResponse.ReviewItem(
