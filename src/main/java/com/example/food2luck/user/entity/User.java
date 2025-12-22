@@ -9,28 +9,29 @@ public class User {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "user_id")
-    public Long userId;
+    private Long userId;
 
     @Enumerated(EnumType.STRING)
-    public Role role;
+    private Role role;
 
-    public LocalDateTime createdAt;
-    public LocalDateTime lastLoginAt;
-    public LocalDateTime updatedAt;
+    private LocalDateTime createdAt;
+    private LocalDateTime lastLoginAt;
 
-    // JPA 필수 기본 생성자
     protected User() {}
 
-    // 필요 시 사용하는 생성자
-    public User(Role role, LocalDateTime createdAt) {
+    public User(Role role) {
         this.role = role;
-        this.createdAt = createdAt;
-        this.updatedAt = createdAt;
+        this.createdAt = LocalDateTime.now();
     }
+
+    public Long getUserId() { return userId; }
+    public Role getRole() { return role; }
+    public LocalDateTime getCreatedAt() { return createdAt; }
+    public LocalDateTime getLastLoginAt() { return lastLoginAt; }
 
     public enum Role {
         OWNER, CUSTOMER
     }
 }
+
 

@@ -59,7 +59,7 @@ public class ReviewService {
                                     profileRepository.findById(r.userId).orElse(null);
 
                             return new ReviewListResponse.ReviewItem(
-                                    p != null ? p.nickname : "알 수 없음",
+                                    p != null ? p.getNickname() : "알 수 없음",
                                     r.rating,
                                     r.reviewText
                             );
