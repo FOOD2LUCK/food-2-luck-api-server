@@ -30,7 +30,7 @@ public class Menu { // menu 테이블을 자바로 옮겨놓은 “DB 모델”
     @Column(name = "is_available", nullable = false)
     public boolean isAvailable;
 
-    @Column(name = "created_at")
+    @Column(name = "created_at", updatable = false)
     public LocalDateTime createdAt;
 
     @Column(name = "updated_at")
