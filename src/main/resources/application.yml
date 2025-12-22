@@ -17,3 +17,19 @@ spring:
     console:
       enabled: true
       path: /h2-console
+
+  security:
+    oauth2:
+      client:
+        registration:
+          google:
+            client-id: 1023314219280-prpsdiicsgve8s3h7pq4ema46gsmseds.apps.googleusercontent.com
+            client-secret: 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
+            scope:
+              - email
+              - profile
+
+jwt:
+  secret: food2luck-secret-key-very-long-256bit-safe-key!!
+  access-token-expire: 3600000
+  refresh-token-expire: 1209600000
