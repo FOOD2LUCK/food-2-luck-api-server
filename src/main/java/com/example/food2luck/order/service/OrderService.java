@@ -14,6 +14,7 @@ import com.example.food2luck.menu.entity.Menu;
 import com.example.food2luck.menu.repository.MenuRepository;
 import com.example.food2luck.order.dto.OrderCreateRequest;
 import com.example.food2luck.order.dto.OrderCreateResponse;
+import com.example.food2luck.order.dto.OrderEtaResponse;
 import com.example.food2luck.order.dto.OrderQueueResponse;
 import com.example.food2luck.order.dto.OrderStatusUpdateRequest;
 import com.example.food2luck.order.dto.OrderStatusUpdateResponse;
@@ -50,6 +51,9 @@ public class OrderService {
     @Transactional
     public OrderCreateResponse createOrder(OrderCreateRequest req, Long userIdOrNull) {
 
+        int quantity = (req.quantity == null) ? 1 : req.quantity;
+        if (quantity <= 0) throw new IllegalArgumentException("quantity는 1 이상이어야 합니다.");
+
         // 0) 기본 검증
         if (req.sessionId == null) throw new IllegalArgumentException("session_id는 필수입니다.");
         if (req.menuId == null) throw new IllegalArgumentException("menu_id는 필수입니다.");
@@ -85,11 +89,11 @@ public class OrderService {
         Inventory inventory = inventoryRepository.findById(menu.menuId)
                 .orElseThrow(() -> new IllegalArgumentException("재고 정보가 없습니다."));
 
-        if (!inventory.isAvailable || inventory.stockQuantity <= 0) {
-            throw new IllegalArgumentException("품절된 메뉴입니다.");
+        if (!inventory.isAvailable || inventory.stockQuantity < quantity) {
+                throw new IllegalArgumentException("재고가 부족합니다.");
         }
 
-        inventory.stockQuantity -= 1;
+        inventory.stockQuantity -= quantity;
         inventory.isAvailable = inventory.stockQuantity > 0;
         inventory.updatedAt = LocalDateTime.now();
         inventoryRepository.save(inventory);
@@ -105,7 +109,8 @@ public class OrderService {
                 userIdOrNull,              // 로그인 전이면 null
                 Order.Status.ORDERED,
                 displayNumber,
-                isGuest
+                isGuest,
+                quantity
         );
 
         Order saved = orderRepository.save(order);
@@ -212,21 +217,21 @@ public class OrderService {
         List<OrderQueueResponse.OrderSummary> result =
                 orders.stream()
                         .map(o -> {
-                            Menu menu = menuMap.get(o.getMenuId());
-                            int basePrice = menu.price;
+                                Menu menu = menuMap.get(o.getMenuId());
+                                int basePrice = menu.price;
+                                int quantity = o.getQuantity();               
+                                int totalPrice = basePrice * quantity;        
 
-                            // MVP: 옵션 가격 합산은 생략 → basePrice 그대로
-                            int totalPrice = basePrice;
-
-                            return new OrderQueueResponse.OrderSummary(
-                                    o.getOrderId(),
-                                    o.getDisplayNumber(),
-                                    menu.menuName,
-                                    optionMap.getOrDefault(o.getOrderId(), List.of()),
-                                    o.getStatus().name(),
-                                    basePrice,
-                                    totalPrice
-                            );
+                                return new OrderQueueResponse.OrderSummary(
+                                        o.getOrderId(),
+                                        o.getDisplayNumber(),
+                                        menu.menuName,
+                                        optionMap.getOrDefault(o.getOrderId(), List.of()),
+                                        o.getStatus().name(),
+                                        basePrice,
+                                        totalPrice,
+                                        quantity                              
+                                );
                         })
                         .toList();
 
@@ -252,7 +257,6 @@ public class OrderService {
                 throw new IllegalArgumentException("status 값이 올바르지 않습니다. (ORDERED/COOKING/DONE/CANCEL)");
         }
 
-        // ✅ 상태 전이 최소 규칙 (MVP 정답)
         Order.Status cur = order.getStatus();
 
         // DONE/CANCEL은 종결 상태로 간주: 이후 변경 불가
@@ -276,6 +280,24 @@ public class OrderService {
         return new OrderStatusUpdateResponse(saved.getOrderId(), saved.getStatus());
     }
 
+    public OrderEtaResponse getOrderEta(Long orderId) {
 
+        Order order = orderRepository.findById(orderId)
+                .orElseThrow(() -> new IllegalArgumentException("존재하지 않는 주문입니다."));
+
+        // 완료/취소 주문은 남은 시간 0분
+        if (order.getStatus() == Order.Status.DONE || order.getStatus() == Order.Status.CANCEL) {
+                return new OrderEtaResponse(order.getOrderId(), 0);
+        }
+
+        int menuCount = order.getQuantity();
+
+        // 메뉴당 6분
+        int minutesPerMenu = 6;
+
+        int estimatedAt = menuCount * minutesPerMenu;
+
+        return new OrderEtaResponse(order.getOrderId(), estimatedAt);
+    }
 
 }
