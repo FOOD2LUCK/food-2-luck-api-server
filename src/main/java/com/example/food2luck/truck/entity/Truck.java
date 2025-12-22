@@ -32,7 +32,6 @@ public class Truck {
         // JPA 기본 생성자
     }
 
-    // 생성용 생성자 (필요한 필드만)
     public Truck(Long ownerId, String truckName, String description, String truckMainImage, String category) {
         this.ownerId = ownerId;
         this.truckName = truckName;
