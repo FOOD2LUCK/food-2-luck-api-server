@@ -10,6 +10,8 @@ public class OrderCreateRequest {
 
     @JsonProperty("menu_id")
     public Long menuId;
+    
+    public Integer quantity;
 
     public List<OptionSelection> options;
 
@@ -20,5 +22,7 @@ public class OrderCreateRequest {
 
         @JsonProperty("option_item_id")
         public Long optionItemId;
+
+        
     }
 }

@@ -34,17 +34,22 @@ public class Order {
     @Column(name = "is_guest", nullable = false)
     private Boolean isGuest;
 
+    @Column(name = "quantity", nullable = false)
+    private Integer quantity;
+
+
     protected Order() {
         // JPA 기본 생성자
     }
 
     public Order(
-            Long sessionId,
-            Long menuId,
-            Long userId,
-            Status status,
-            Integer displayNumber,
-            Boolean isGuest
+        Long sessionId,
+        Long menuId,
+        Long userId,
+        Status status,
+        Integer displayNumber,
+        Boolean isGuest,
+        Integer quantity
     ) {
         this.sessionId = sessionId;
         this.menuId = menuId;
@@ -52,8 +57,10 @@ public class Order {
         this.status = status;
         this.displayNumber = displayNumber;
         this.isGuest = isGuest;
+        this.quantity = quantity;
         this.createdAt = LocalDateTime.now();
     }
+
 
     // ===== Getter =====
     public Long getOrderId() { return orderId; }
@@ -64,6 +71,7 @@ public class Order {
     public LocalDateTime getCreatedAt() { return createdAt; }
     public Integer getDisplayNumber() { return displayNumber; }
     public Boolean getIsGuest() { return isGuest; }
+    public Integer getQuantity() { return quantity; }
 
     public void updateStatus(Status status) {
         this.status = status;
