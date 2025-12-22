@@ -50,4 +50,19 @@ public interface OrderRepository extends JpaRepository<Order, Long> {
             @Param("start") LocalDateTime start,
             @Param("end") LocalDateTime end
     );
+
+    int countBySessionId(Long sessionId);
+    int countBySessionIdAndStatusInAndCreatedAtBefore(
+        Long sessionId,
+        java.util.List<Order.Status> statuses,
+        java.time.LocalDateTime createdAt
+    );
+
+    List<Order> findBySessionIdAndStatusInOrderByCreatedAtAsc(
+        Long sessionId,
+        List<Order.Status> statuses
+    );
+
+
+
 }
