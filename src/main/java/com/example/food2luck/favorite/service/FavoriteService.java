@@ -24,7 +24,6 @@ public class FavoriteService {
 
     public FavoriteResponse addFavorite(Long userId, FavoriteRequest req) {
 
-        // 🔥 1️⃣ 트럭 존재 여부 체크
         if (!truckRepository.existsById(req.truckId)) {
             throw new IllegalArgumentException("존재하지 않는 트럭입니다.");
         }
@@ -42,4 +41,21 @@ public class FavoriteService {
 
         return new FavoriteResponse(req.truckId, true);
     }
+
+    public void removeFavorite(Long userId, Long truckId) {
+
+        if (!truckRepository.existsById(truckId)) {
+            throw new IllegalArgumentException("존재하지 않는 트럭입니다.");
+        }
+
+        FavoriteId id = new FavoriteId(userId, truckId);
+
+        if (!favoriteRepository.existsById(id)) {
+            throw new IllegalArgumentException("관심 등록된 트럭이 아닙니다.");
+        }
+
+        favoriteRepository.deleteById(id);
+    }
+
+
 }
