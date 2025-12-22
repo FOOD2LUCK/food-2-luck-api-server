@@ -4,8 +4,8 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 
 public class ReviewRequest {
 
-    @JsonProperty("menu_id")
-    public Long menuId;
+    @JsonProperty("truck_id")
+    public Long truckId;
 
     public int rating;
 

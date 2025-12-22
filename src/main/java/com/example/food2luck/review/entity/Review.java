@@ -11,22 +11,30 @@ public class Review {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     public Long reviewId;
 
-    public Long menuId;
+    @Column(nullable = false)
+    public Long truckId;
+
+    @Column(nullable = false)
     public Long userId;
+
     public int rating;
 
     @Column(columnDefinition = "TEXT")
     public String reviewText;
 
     public String reviewImage;
+
     public LocalDateTime createdAt;
 
     protected Review() {}
 
-    public Review(Long menuId, Long userId, int rating,
-                  String reviewText, String reviewImage,
+    public Review(Long truckId,
+                  Long userId,
+                  int rating,
+                  String reviewText,
+                  String reviewImage,
                   LocalDateTime createdAt) {
-        this.menuId = menuId;
+        this.truckId = truckId;
         this.userId = userId;
         this.rating = rating;
         this.reviewText = reviewText;
@@ -34,3 +42,5 @@ public class Review {
         this.createdAt = createdAt;
     }
 }
+
+
