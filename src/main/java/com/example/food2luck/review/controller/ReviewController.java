@@ -2,6 +2,7 @@ package com.example.food2luck.review.controller;
 
 import com.example.food2luck.review.dto.ReviewRequest;
 import com.example.food2luck.review.dto.ReviewListResponse;
+import com.example.food2luck.review.dto.ReviewSummaryResponse;
 import com.example.food2luck.review.service.ReviewService;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
@@ -15,10 +16,6 @@ public class ReviewController {
         this.reviewService = reviewService;
     }
 
-    /**
-     * 리뷰 작성
-     * POST /reviews
-     */
     @PostMapping("/reviews")
     @ResponseStatus(HttpStatus.CREATED)
     public void createReview(@RequestBody ReviewRequest request) {
@@ -26,13 +23,16 @@ public class ReviewController {
         reviewService.createReview(mockUserId, request);
     }
 
-    /**
-     * 리뷰 조회
-     * GET /{truckId}/reviews
-     */
     @GetMapping("/{truckId}/reviews")
     public ReviewListResponse getReviews(@PathVariable Long truckId) {
         return reviewService.getTruckReviews(truckId);
+    }
+
+    @GetMapping("/{truckId}/reviews/summary")
+    public ReviewSummaryResponse getReviewSummary(
+            @PathVariable Long truckId
+    ) {
+        return reviewService.getReviewSummary(truckId);
     }
 }
 
