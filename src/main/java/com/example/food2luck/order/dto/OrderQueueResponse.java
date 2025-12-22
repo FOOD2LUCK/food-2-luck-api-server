@@ -2,6 +2,8 @@ package com.example.food2luck.order.dto;
 
 import java.util.List;
 
+import jakarta.persistence.criteria.CriteriaBuilder.In;
+
 public class OrderQueueResponse {
 
     public List<OrderSummary> orders;
@@ -18,6 +20,7 @@ public class OrderQueueResponse {
         public String status;
         public Integer price;
         public Integer total_price;
+        public Integer quantity;
 
         public OrderSummary(
                 Long orderId,
@@ -26,7 +29,8 @@ public class OrderQueueResponse {
                 List<OptionSummary> options,
                 String status,
                 Integer price,
-                Integer totalPrice
+                Integer totalPrice,
+                Integer quantity
         ) {
             this.order_id = orderId;
             this.display_number = displayNumber;
@@ -35,6 +39,7 @@ public class OrderQueueResponse {
             this.status = status;
             this.price = price;
             this.total_price = totalPrice;
+            this.quantity = quantity;
         }
     }
 

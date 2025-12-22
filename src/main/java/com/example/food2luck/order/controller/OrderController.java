@@ -5,6 +5,7 @@ import org.springframework.web.bind.annotation.*;
 
 import com.example.food2luck.order.dto.OrderCreateRequest;
 import com.example.food2luck.order.dto.OrderCreateResponse;
+import com.example.food2luck.order.dto.OrderEtaResponse;
 import com.example.food2luck.order.dto.OrderQueueResponse;
 import com.example.food2luck.order.service.OrderService;
 import com.example.food2luck.order.dto.OrderTicketResponse;
@@ -32,7 +33,7 @@ public class OrderController {
     }
 
     @GetMapping("/{orderId}")
-    public OrderTicketResponse getOrderTicket(
+    public OrderTicketResponse getOrderTicket( 
             @PathVariable("orderId") Long orderId
     ) {
         return orderService.getOrderTicket(orderId);
@@ -53,4 +54,8 @@ public class OrderController {
         return orderService.updateOrderStatus(orderId, req);
     }
 
+    @GetMapping("/{orderId}/eta")
+    public OrderEtaResponse getEta(@PathVariable("orderId") Long orderId) {
+        return orderService.getOrderEta(orderId);
+    }
 }
