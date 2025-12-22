@@ -3,6 +3,8 @@ package com.example.food2luck.user.controller;
 import com.example.food2luck.user.dto.UserResponse;
 import com.example.food2luck.user.service.UserService;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.security.core.Authentication;
+
 
 @RestController
 @RequestMapping("/users")
@@ -15,8 +17,9 @@ public class UserController {
     }
 
     @GetMapping
-    public UserResponse getMyInfo() {
-        Long mockUserId = 1L;
-        return service.getMyInfo(mockUserId);
+    public UserResponse getMyInfo(Authentication authentication) {
+        Long userId = (Long) authentication.getPrincipal();
+        return service.getMyInfo(userId);
     }
+
 }

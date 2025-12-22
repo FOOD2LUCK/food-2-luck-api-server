@@ -6,6 +6,8 @@ import com.example.food2luck.truck.service.TruckService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import org.springframework.security.core.Authentication;
+
 @RestController
 @RequestMapping("/trucks")
 public class TruckController {
@@ -17,8 +19,11 @@ public class TruckController {
     }
 
     @PatchMapping
-    public ResponseEntity<Void> patchTruck(@RequestBody TruckPatchRequest request) {
-        Long ownerId = 1L; // 로그인 전 임시
+    public ResponseEntity<Void> patchTruck(
+            @RequestBody TruckPatchRequest request,
+            Authentication authentication
+    ) {
+        Long ownerId = (Long) authentication.getPrincipal();
         truckService.updateMyTruck(ownerId, request);
         return ResponseEntity.ok().build();
     }

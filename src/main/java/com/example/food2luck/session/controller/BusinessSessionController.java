@@ -6,6 +6,8 @@ import com.example.food2luck.session.dto.BusinessStartResponse;
 import com.example.food2luck.session.service.BusinessSessionService;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.security.core.Authentication;
+
 
 @RestController
 @RequestMapping("/business")
@@ -19,12 +21,14 @@ public class BusinessSessionController {
 
     @PostMapping("/start")
     @ResponseStatus(HttpStatus.CREATED)
-    public BusinessStartResponse start(@RequestBody BusinessStartRequest request) {
-
-        Long mockTruckId = 1L;
+    public BusinessStartResponse start(
+            @RequestBody BusinessStartRequest request,
+            Authentication authentication
+    ) {
+        Long userId = (Long) authentication.getPrincipal();
 
         var session =
-                businessSessionService.startBusiness(mockTruckId, request);
+                businessSessionService.startBusiness(userId, request);
 
         return new BusinessStartResponse(
                 session.sessionId,
@@ -34,6 +38,7 @@ public class BusinessSessionController {
                 )
         );
     }
+
 
     @PostMapping("/end")
     @ResponseStatus(HttpStatus.NO_CONTENT)
