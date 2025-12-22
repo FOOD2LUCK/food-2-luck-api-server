@@ -28,6 +28,12 @@ public class Truck {
     @Column(name = "category")
     private String category;
 
+    @Column(name = "latitude", nullable = false)
+    private Double latitude;
+
+    @Column(name = "longitude", nullable = false)
+    private Double longitude;
+
     protected Truck() {
         // JPA 기본 생성자
     }
@@ -47,6 +53,8 @@ public class Truck {
     public String getDescription()    { return description;    }
     public String getTruckMainImage() { return truckMainImage; }
     public String getCategory()       { return category;       }
+    public Double getLatitude()       { return latitude;       }
+    public Double getLongitude()      { return longitude;      }
 
     // ===== 수정 메서드 (PATCH에 최적) =====
     public void update(String truckName, String description, String truckMainImage) {

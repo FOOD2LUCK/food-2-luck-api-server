@@ -5,7 +5,7 @@ import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "menu")
-public class Menu {
+public class Menu { // menu 테이블을 자바로 옮겨놓은 “DB 모델”
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
