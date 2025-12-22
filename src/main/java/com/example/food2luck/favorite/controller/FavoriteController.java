@@ -1,5 +1,6 @@
 package com.example.food2luck.favorite.controller;
 
+import com.example.food2luck.favorite.dto.FavoriteListResponse;
 import com.example.food2luck.favorite.dto.FavoriteRequest;
 import com.example.food2luck.favorite.dto.FavoriteResponse;
 import com.example.food2luck.favorite.service.FavoriteService;
@@ -32,4 +33,17 @@ public class FavoriteController {
         Long mockUserId = 1L;
         favoriteService.removeFavorite(mockUserId, truckId);
     }
+    @GetMapping
+    public FavoriteListResponse getFavorites(
+            @RequestParam int page,
+            @RequestParam int size,
+            @RequestParam(required = false) Double lat,
+            @RequestParam(required = false) Double lng
+    ) {
+        Long mockUserId = 1L;
+        return favoriteService.getFavorites(
+                mockUserId, page, size, lat, lng
+        );
+    }
+
 }
