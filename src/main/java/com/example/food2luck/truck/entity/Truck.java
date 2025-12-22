@@ -1,93 +1,58 @@
 package com.example.food2luck.truck.entity;
 
 import jakarta.persistence.*;
-import java.time.LocalDateTime;
-import org.hibernate.annotations.CreationTimestamp;
 
 @Entity
-@Table(name = "com/example/food2luck/truck")
-public class Truck { // DB 테이블과 1:1 매핑 객체
+@Table(name = "truck")
+public class Truck {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "truck_id")
-    private Integer truck_id;
+    private Long truckId;
 
     @Column(name = "owner_id", nullable = false)
-    private Integer owner_id;
+    private Long ownerId;
 
     @Column(name = "truck_name", nullable = false, length = 255)
-    private String truck_name;
+    private String truckName;
 
-    @Column(name = "description", columnDefinition = "TEXT")
+    @Lob
+    @Column(name = "description")
     private String description;
 
     @Column(name = "truck_main_image", length = 500)
-    private String truck_main_image;
+    private String truckMainImage;
 
-    @Column(name = "category", columnDefinition = "TEXT")
+    @Lob
+    @Column(name = "category")
     private String category;
 
-    @CreationTimestamp
-    @Column(name = "created_at", updatable = false)
-    private LocalDateTime created_at;
-
-    public Integer getTruck_id() {
-        return truck_id;
+    protected Truck() {
+        // JPA 기본 생성자
     }
 
-    public void setTruck_id(Integer truck_id) {
-        this.truck_id = truck_id;
-    }
-
-    public Integer getOwner_id() {
-        return owner_id;
-    }
-
-    public void setOwner_id(Integer owner_id) {
-        this.owner_id = owner_id;
-    }
-
-    public String getTruck_name() {
-        return truck_name;
-    }
-
-    public void setTruck_name(String truck_name) {
-        this.truck_name = truck_name;
-    }
-
-    public String getDescription() {
-        return description;
-    }
-
-    public void setDescription(String description) {
+    // 생성용 생성자 (필요한 필드만)
+    public Truck(Long ownerId, String truckName, String description, String truckMainImage, String category) {
+        this.ownerId = ownerId;
+        this.truckName = truckName;
         this.description = description;
-    }
-
-    public String getTruck_main_image() {
-        return truck_main_image;
-    }
-
-    public void setTruck_main_image(String truck_main_image) {
-        this.truck_main_image = truck_main_image;
-    }
-
-    public String getCategory() {
-        return category;
-    }
-
-    public void setCategory(String category) {
+        this.truckMainImage = truckMainImage;
         this.category = category;
     }
 
-    public LocalDateTime getCreated_at() {
-        return created_at;
-    }
+    // ===== Getter =====
+    public Long getTruckId()          { return truckId;        }
+    public Long getOwnerId()          { return ownerId;        }
+    public String getTruckName()      { return truckName;      }
+    public String getDescription()    { return description;    }
+    public String getTruckMainImage() { return truckMainImage; }
+    public String getCategory()       { return category;       }
 
-    public void setCreated_at(LocalDateTime created_at) {
-        this.created_at = created_at;
+    // ===== 수정 메서드 (PATCH에 최적) =====
+    public void update(String truckName, String description, String truckMainImage) {
+        if (truckName != null) this.truckName = truckName;
+        if (description != null) this.description = description;
+        if (truckMainImage != null) this.truckMainImage = truckMainImage;
     }
-
 }
-
-
