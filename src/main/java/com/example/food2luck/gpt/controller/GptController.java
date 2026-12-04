@@ -1,8 +1,10 @@
 package com.example.food2luck.gpt.controller;
 
+import com.example.food2luck.common.web.CurrentUser;
 import com.example.food2luck.gpt.dto.GptRequest;
 import com.example.food2luck.gpt.dto.GptResponse;
 import com.example.food2luck.gpt.service.GptService;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -16,7 +18,7 @@ public class GptController {
     }
 
     @PostMapping("/ask")
-    public GptResponse ask(@RequestBody GptRequest request) {
-        return gptService.ask(request.question());
+    public GptResponse ask(@RequestBody GptRequest request, Authentication authentication) {
+        return gptService.ask(CurrentUser.idOrNull(authentication), request);
     }
 }

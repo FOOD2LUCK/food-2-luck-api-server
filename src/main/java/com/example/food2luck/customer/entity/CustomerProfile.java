@@ -21,7 +21,6 @@ public class CustomerProfile {
     private LocalDate birthDate;
 
     @Enumerated(EnumType.STRING)
-    @Column(nullable = false)
     private Gender gender;
 
     @Column(name = "location_agree", nullable = false)

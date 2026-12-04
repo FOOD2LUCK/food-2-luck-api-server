@@ -11,58 +11,54 @@ import java.util.List;
 
 public interface OrderRepository extends JpaRepository<Order, Long> {
 
-
     @Query("""
         SELECT m.menuName
         FROM Order o
         JOIN Menu m ON o.menuId = m.menuId
         WHERE m.truckId = :truckId
-          AND o.status <> 'CANCEL'
+          AND o.status <> com.example.food2luck.order.entity.Order.Status.CANCEL
         GROUP BY m.menuId, m.menuName
-        ORDER BY COUNT(o.orderId) DESC
+        ORDER BY SUM(o.quantity) DESC
     """)
-    List<String> findTopMenuNames(
-            @Param("truckId") Long truckId,
-            Pageable pageable
-    );
+    List<String> findTopMenuNames(@Param("truckId") Long truckId, Pageable pageable);
 
+    /** Rows of [hour, items sold] since the given time. */
     @Query("""
-        SELECT FUNCTION('HOUR', o.createdAt), COUNT(o.orderId)
+        SELECT HOUR(o.createdAt), SUM(o.quantity)
         FROM Order o
         JOIN Menu m ON o.menuId = m.menuId
         WHERE m.truckId = :truckId
-          AND o.status <> 'CANCEL'
-        GROUP BY FUNCTION('HOUR', o.createdAt)
-        ORDER BY FUNCTION('HOUR', o.createdAt)
+          AND o.status <> com.example.food2luck.order.entity.Order.Status.CANCEL
+          AND o.createdAt >= :since
+        GROUP BY HOUR(o.createdAt)
+        ORDER BY HOUR(o.createdAt)
     """)
-    List<Object[]> countOrdersByHour(@Param("truckId") Long truckId);
+    List<Object[]> countItemsByHour(@Param("truckId") Long truckId, @Param("since") LocalDateTime since);
 
+    /** One row of [sales, distinct tickets] for orders between start and end. */
     @Query("""
-        SELECT COALESCE(SUM(m.price), 0), COUNT(o.orderId)
+        SELECT COALESCE(SUM(m.price * o.quantity), 0), COUNT(DISTINCT CONCAT(o.sessionId, '-', o.displayNumber))
         FROM Order o
         JOIN Menu m ON o.menuId = m.menuId
         WHERE m.truckId = :truckId
-          AND o.status <> 'CANCEL'
+          AND o.status <> com.example.food2luck.order.entity.Order.Status.CANCEL
           AND o.createdAt BETWEEN :start AND :end
     """)
-    Object[] findTodaySummary(
+    List<Object[]> findSalesSummary(
             @Param("truckId") Long truckId,
             @Param("start") LocalDateTime start,
             @Param("end") LocalDateTime end
     );
 
-    int countBySessionId(Long sessionId);
-    int countBySessionIdAndStatusInAndCreatedAtBefore(
-        Long sessionId,
-        java.util.List<Order.Status> statuses,
-        java.time.LocalDateTime createdAt
-    );
+    @Query("SELECT COALESCE(MAX(o.displayNumber), 0) FROM Order o WHERE o.sessionId = :sessionId")
+    int findMaxDisplayNumber(@Param("sessionId") Long sessionId);
 
-    List<Order> findBySessionIdAndStatusInOrderByCreatedAtAsc(
-        Long sessionId,
-        List<Order.Status> statuses
-    );
+    int countBySessionIdAndStatusIn(Long sessionId, List<Order.Status> statuses);
 
+    List<Order> findBySessionIdAndDisplayNumber(Long sessionId, Integer displayNumber);
 
+    List<Order> findBySessionIdAndStatusInOrderByCreatedAtAsc(Long sessionId, List<Order.Status> statuses);
 
+    List<Order> findBySessionIdAndStatusInAndCreatedAtBefore(
+            Long sessionId, List<Order.Status> statuses, LocalDateTime createdAt);
 }

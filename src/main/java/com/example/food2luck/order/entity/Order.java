@@ -73,6 +73,11 @@ public class Order {
     public Boolean getIsGuest() { return isGuest; }
     public Integer getQuantity() { return quantity; }
 
+    /** For demo data only: places the order in the past. */
+    public void backdate(LocalDateTime createdAt) {
+        this.createdAt = createdAt;
+    }
+
     public void updateStatus(Status status) {
         this.status = status;
     }

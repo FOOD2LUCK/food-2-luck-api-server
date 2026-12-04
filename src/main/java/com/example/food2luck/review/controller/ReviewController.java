@@ -24,7 +24,7 @@ public class ReviewController {
             @RequestBody ReviewRequest request,
             Authentication authentication
     ) {
-        Long userId = (Long) authentication.getPrincipal();
+        Long userId = com.example.food2luck.common.web.CurrentUser.id(authentication);
         reviewService.createReview(userId, request);
     }
 

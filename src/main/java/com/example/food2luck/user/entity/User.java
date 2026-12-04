@@ -1,6 +1,7 @@
 package com.example.food2luck.user.entity;
 
 import jakarta.persistence.*;
+
 import java.time.LocalDateTime;
 
 @Entity
@@ -15,6 +16,7 @@ public class User {
     private Role role;
 
     private LocalDateTime createdAt;
+
     private LocalDateTime lastLoginAt;
 
     protected User() {}
@@ -29,9 +31,10 @@ public class User {
     public LocalDateTime getCreatedAt() { return createdAt; }
     public LocalDateTime getLastLoginAt() { return lastLoginAt; }
 
+    public void changeRole(Role role) { this.role = role; }
+    public void touchLogin() { this.lastLoginAt = LocalDateTime.now(); }
+
     public enum Role {
         OWNER, CUSTOMER
     }
 }
-
-

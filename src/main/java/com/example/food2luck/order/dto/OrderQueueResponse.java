@@ -2,54 +2,49 @@ package com.example.food2luck.order.dto;
 
 import java.util.List;
 
-import jakarta.persistence.criteria.CriteriaBuilder.In;
-
 public class OrderQueueResponse {
-
+    public Long sessionId;
+    /** Waiting order lines, oldest first. */
     public List<OrderSummary> orders;
+    /** The same lines grouped by ticket number. */
+    public List<OrderTicketResponse> tickets;
 
-    public OrderQueueResponse(List<OrderSummary> orders) {
+    public OrderQueueResponse(Long sessionId, List<OrderSummary> orders, List<OrderTicketResponse> tickets) {
+        this.sessionId = sessionId;
         this.orders = orders;
+        this.tickets = tickets;
     }
 
     public static class OrderSummary {
-        public Long order_id;
-        public Integer display_number;
-        public String menu_name;
+        public Long orderId;
+        public Integer displayNumber;
+        public String menuName;
         public List<OptionSummary> options;
         public String status;
         public Integer price;
-        public Integer total_price;
+        public Integer totalPrice;
         public Integer quantity;
 
-        public OrderSummary(
-                Long orderId,
-                Integer displayNumber,
-                String menuName,
-                List<OptionSummary> options,
-                String status,
-                Integer price,
-                Integer totalPrice,
-                Integer quantity
-        ) {
-            this.order_id = orderId;
-            this.display_number = displayNumber;
-            this.menu_name = menuName;
+        public OrderSummary(Long orderId, Integer displayNumber, String menuName, List<OptionSummary> options,
+                            String status, Integer price, Integer totalPrice, Integer quantity) {
+            this.orderId = orderId;
+            this.displayNumber = displayNumber;
+            this.menuName = menuName;
             this.options = options;
             this.status = status;
             this.price = price;
-            this.total_price = totalPrice;
+            this.totalPrice = totalPrice;
             this.quantity = quantity;
         }
     }
 
     public static class OptionSummary {
-        public Long option_group_id;
-        public Long option_item_id;
+        public Long optionGroupId;
+        public Long optionItemId;
 
         public OptionSummary(Long optionGroupId, Long optionItemId) {
-            this.option_group_id = optionGroupId;
-            this.option_item_id = optionItemId;
+            this.optionGroupId = optionGroupId;
+            this.optionItemId = optionItemId;
         }
     }
 }

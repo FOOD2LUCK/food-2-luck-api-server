@@ -17,21 +17,19 @@ public class Truck {
     @Column(name = "truck_name", nullable = false, length = 255)
     private String truckName;
 
-    @Lob
-    @Column(name = "description")
+    @Column(name = "description", length = 1000)
     private String description;
 
     @Column(name = "truck_main_image", length = 500)
     private String truckMainImage;
 
-    @Lob
-    @Column(name = "category")
+    @Column(name = "category", length = 50)
     private String category;
 
-    @Column(name = "latitude", nullable = false)
+    @Column(name = "latitude")
     private Double latitude;
 
-    @Column(name = "longitude", nullable = false)
+    @Column(name = "longitude")
     private Double longitude;
 
     protected Truck() {
@@ -61,5 +59,11 @@ public class Truck {
         if (truckName != null) this.truckName = truckName;
         if (description != null) this.description = description;
         if (truckMainImage != null) this.truckMainImage = truckMainImage;
+    }
+
+    /** The truck's last known spot, updated when the owner opens for business. */
+    public void moveTo(Double latitude, Double longitude) {
+        this.latitude = latitude;
+        this.longitude = longitude;
     }
 }

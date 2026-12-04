@@ -34,6 +34,12 @@ public class ReviewService {
         if (!truckRepository.existsById(req.truckId)) {
             throw new IllegalArgumentException("존재하지 않는 트럭입니다.");
         }
+        if (req.rating < 1 || req.rating > 5) {
+            throw new IllegalArgumentException("별점은 1~5점으로 남겨 주세요.");
+        }
+        if (req.reviewText == null || req.reviewText.isBlank()) {
+            throw new IllegalArgumentException("리뷰 내용을 입력해 주세요.");
+        }
 
         Review review = new Review(
                 req.truckId,
@@ -88,10 +94,15 @@ public class ReviewService {
 
         List<ReviewSummaryResponse.ReviewItem> items =
                 reviews.stream()
+                        .sorted(java.util.Comparator.comparing((Review r) -> r.createdAt,
+                                java.util.Comparator.nullsLast(java.util.Comparator.reverseOrder())))
                         .map(r -> new ReviewSummaryResponse.ReviewItem(
+                                r.reviewId,
+                                profileRepository.findById(r.userId).map(CustomerProfile::getNickname).orElse("손님"),
                                 r.rating,
                                 r.reviewText,
-                                r.reviewImage
+                                r.reviewImage,
+                                r.createdAt
                         ))
                         .toList();
 

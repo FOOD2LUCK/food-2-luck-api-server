@@ -6,10 +6,15 @@ import org.springframework.context.annotation.Configuration;
 @Configuration
 public class OpenAiConfig {
 
-    @Value("${openai.api-key}")
+    @Value("${openai.api-key:}")
     private String apiKey;
 
-    public String getApiKey() {
-        return apiKey;
-    }
+    @Value("${openai.model:gpt-4.1-mini}")
+    private String model;
+
+    public String getApiKey() { return apiKey; }
+
+    public String getModel() { return model; }
+
+    public boolean hasKey() { return apiKey != null && !apiKey.isBlank(); }
 }

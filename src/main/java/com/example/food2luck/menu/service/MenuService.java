@@ -6,6 +6,10 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
+import com.example.food2luck.common.web.ForbiddenException;
+import com.example.food2luck.menu.dto.MenuUpdateRequest;
+import com.example.food2luck.option.repository.OptionGroupRepository;
+import com.example.food2luck.option.repository.OptionItemRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -33,15 +37,21 @@ public class MenuService {
     private final MenuRepository menuRepository;
     private final BusinessSessionRepository businessSessionRepository; 
     private final InventoryRepository inventoryRepository;
+    private final OptionGroupRepository optionGroupRepository;
+    private final OptionItemRepository optionItemRepository;
 
     public MenuService(TruckRepository truckRepository,
                        MenuRepository menuRepository,
-                       BusinessSessionRepository businessSessionRepository, 
-                       InventoryRepository inventoryRepository) {
+                       BusinessSessionRepository businessSessionRepository,
+                       InventoryRepository inventoryRepository,
+                       OptionGroupRepository optionGroupRepository,
+                       OptionItemRepository optionItemRepository) {
         this.truckRepository = truckRepository;
         this.menuRepository = menuRepository;
         this.businessSessionRepository = businessSessionRepository;
         this.inventoryRepository = inventoryRepository;
+        this.optionGroupRepository = optionGroupRepository;
+        this.optionItemRepository = optionItemRepository;
     }
 
     public MenuNearbyResponse getNearbyMenus(double lat, double lon, double radiusKm) {
@@ -51,6 +61,7 @@ public class MenuService {
 
         // 2. 거리 계산 + 반경 필터
         List<TruckDistance> nearbyTrucks = allTrucks.stream()
+                .filter(truck -> truck.getLatitude() != null && truck.getLongitude() != null)
                 .map(truck -> new TruckDistance(
                         truck,
                         DistanceUtil.calculate(
@@ -149,10 +160,66 @@ public class MenuService {
         );
     }
 
-    @Transactional
-    public MenuCreateResponse createMenu(MenuCreateRequest req) {
+    /** The owner's truck id; a truck_id in the request must be that truck. */
+    private Long ownTruckId(Long ownerId, Long requestedTruckId) {
+        Truck truck = truckRepository.findByOwnerId(ownerId)
+                .orElseThrow(() -> new ForbiddenException("사장님만 메뉴를 관리할 수 있어요."));
+        if (requestedTruckId != null && !requestedTruckId.equals(truck.getTruckId())) {
+            throw new ForbiddenException("내 트럭의 메뉴만 관리할 수 있어요.");
+        }
+        return truck.getTruckId();
+    }
 
-        if (req.truckId == null) throw new IllegalArgumentException("truck_id는 필수입니다.");
+    private Menu ownMenu(Long ownerId, Long menuId) {
+        Menu menu = menuRepository.findById(menuId)
+                .orElseThrow(() -> new IllegalArgumentException("존재하지 않는 메뉴입니다."));
+        ownTruckId(ownerId, menu.truckId);
+        return menu;
+    }
+
+    @Transactional
+    public void updateMenu(Long ownerId, Long menuId, MenuUpdateRequest req) {
+        Menu menu = ownMenu(ownerId, menuId);
+        if (req.menuName != null) {
+            if (req.menuName.isBlank()) throw new IllegalArgumentException("메뉴 이름을 입력해 주세요.");
+            menu.menuName = req.menuName.trim();
+        }
+        if (req.price != null) {
+            if (req.price < 0) throw new IllegalArgumentException("가격은 0 이상이어야 합니다.");
+            menu.price = req.price;
+        }
+        if (req.description != null) menu.description = req.description;
+        if (req.menuImage != null) menu.menuImage = req.menuImage;
+        if (req.isAvailable != null) menu.isAvailable = req.isAvailable;
+        menu.updatedAt = LocalDateTime.now();
+        menuRepository.save(menu);
+
+        if (req.stockQuantity != null) {
+            if (req.stockQuantity < 0) throw new IllegalArgumentException("수량은 0 이상이어야 합니다.");
+            Inventory inv = inventoryRepository.findById(menuId)
+                    .orElse(new Inventory(menuId, 0, false, LocalDateTime.now()));
+            inv.stockQuantity = req.stockQuantity;
+            inv.isAvailable = req.stockQuantity > 0;
+            inv.updatedAt = LocalDateTime.now();
+            inventoryRepository.save(inv);
+        }
+    }
+
+    @Transactional
+    public void deleteMenu(Long ownerId, Long menuId) {
+        ownMenu(ownerId, menuId);
+        for (var group : optionGroupRepository.findByMenuId(menuId)) {
+            optionItemRepository.deleteByOptionGroupId(group.getOptionGroupId());
+            optionGroupRepository.delete(group);
+        }
+        inventoryRepository.deleteById(menuId);
+        menuRepository.deleteById(menuId);
+    }
+
+    @Transactional
+    public MenuCreateResponse createMenu(Long ownerId, MenuCreateRequest req) {
+
+        req.truckId = ownTruckId(ownerId, req.truckId);
         if (req.menuName == null || req.menuName.isBlank()) throw new IllegalArgumentException("menu_name은 필수입니다.");
         if (req.price < 0) throw new IllegalArgumentException("price는 0 이상이어야 합니다.");
         if (req.stockQuantity == null) throw new IllegalArgumentException("stock_quantity는 필수입니다.");

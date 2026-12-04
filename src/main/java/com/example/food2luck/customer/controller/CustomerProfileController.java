@@ -23,7 +23,7 @@ public class CustomerProfileController {
             @RequestBody CustomerProfileRequest request,
             Authentication authentication
     ) {
-        Long userId = (Long) authentication.getPrincipal();
+        Long userId = com.example.food2luck.common.web.CurrentUser.id(authentication);
         service.register(userId, request);
     }
 }

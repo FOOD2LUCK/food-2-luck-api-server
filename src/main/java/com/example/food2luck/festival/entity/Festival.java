@@ -33,7 +33,28 @@ public class Festival {
     @Column(name = "avg_daily_riders")
     private Integer avgDailyRiders;
 
+    private Double latitude;
+
+    private Double longitude;
+
     protected Festival() {}
+
+    public Festival(String festivalName, String location, LocalDate startDate, LocalDate endDate,
+                    String hostOrg, String nearStation, Integer avgDailyRiders,
+                    Double latitude, Double longitude) {
+        this.festivalName = festivalName;
+        this.location = location;
+        this.startDate = startDate;
+        this.endDate = endDate;
+        this.hostOrg = hostOrg;
+        this.nearStation = nearStation;
+        this.avgDailyRiders = avgDailyRiders;
+        this.latitude = latitude;
+        this.longitude = longitude;
+    }
+
+    public Double getLatitude() { return latitude; }
+    public Double getLongitude() { return longitude; }
 
     // ===== Getter =====
     public Long getFestivalId() { return festivalId; }

@@ -17,8 +17,10 @@ public class FestivalController {
     @GetMapping
     public FestivalListResponse getFestivals(
             @RequestParam(defaultValue = "1") int page,
-            @RequestParam(defaultValue = "20") int size
+            @RequestParam(defaultValue = "20") int size,
+            @RequestParam(required = false) Double lat,
+            @RequestParam(required = false) Double lng
     ) {
-        return festivalService.getFestivals(page, size);
+        return festivalService.getFestivals(page, size, lat, lng);
     }
 }

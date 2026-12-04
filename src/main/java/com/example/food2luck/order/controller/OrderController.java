@@ -1,18 +1,13 @@
 package com.example.food2luck.order.controller;
 
+import com.example.food2luck.common.web.CurrentUser;
+import com.example.food2luck.order.dto.*;
+import com.example.food2luck.order.service.OrderService;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
-import com.example.food2luck.order.dto.OrderCreateRequest;
-import com.example.food2luck.order.dto.OrderCreateResponse;
-import com.example.food2luck.order.dto.OrderEtaResponse;
-import com.example.food2luck.order.dto.OrderQueueResponse;
-import com.example.food2luck.order.service.OrderService;
-import com.example.food2luck.order.dto.OrderTicketResponse;
-import com.example.food2luck.order.dto.OrderStatusUpdateRequest;
-import com.example.food2luck.order.dto.OrderStatusUpdateResponse;
-import org.springframework.security.core.Authentication;
-
+import java.util.Map;
 
 @RestController
 @RequestMapping("/orders")
@@ -24,44 +19,45 @@ public class OrderController {
         this.orderService = orderService;
     }
 
+    /** One menu. Guests can order too (QR). */
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public OrderCreateResponse createOrder(
-            @RequestBody OrderCreateRequest req,
-            Authentication authentication
-    ) {
-        Long userId = authentication != null
-                ? Long.parseLong(authentication.getPrincipal().toString())
-                : null;
-
-        return orderService.createOrder(req, userId);
+    public OrderCreateResponse createOrder(@RequestBody OrderCreateRequest req, Authentication authentication) {
+        return orderService.createOrder(req, CurrentUser.idOrNull(authentication));
     }
 
+    /** Everything in the cart under one ticket number. */
+    @PostMapping("/cart")
+    @ResponseStatus(HttpStatus.CREATED)
+    public OrderTicketResponse createCartOrder(@RequestBody CartOrderRequest req, Authentication authentication) {
+        return orderService.createCartOrder(req, CurrentUser.idOrNull(authentication));
+    }
 
     @GetMapping("/{orderId}")
-    public OrderTicketResponse getOrderTicket( 
-            @PathVariable("orderId") Long orderId
-    ) {
+    public OrderTicketResponse getOrderTicket(@PathVariable("orderId") Long orderId) {
         return orderService.getOrderTicket(orderId);
     }
 
+    /** The owner's waiting orders. */
     @GetMapping
     public OrderQueueResponse getOrderQueue(
-            @RequestParam("session_id") Long sessionId
+            @RequestParam(value = "session_id", required = false) Long sessionId,
+            Authentication authentication
     ) {
-        return orderService.getOrderQueue(sessionId);
+        return orderService.getOrderQueue(CurrentUser.id(authentication), sessionId);
     }
-  
+
     @PatchMapping("/{orderId}")
     public OrderStatusUpdateResponse updateOrderStatus(
             @PathVariable("orderId") Long orderId,
-            @RequestBody OrderStatusUpdateRequest req
+            @RequestBody OrderStatusUpdateRequest req,
+            Authentication authentication
     ) {
-        return orderService.updateOrderStatus(orderId, req);
+        return orderService.updateOrderStatus(CurrentUser.id(authentication), orderId, req);
     }
 
     @GetMapping("/{orderId}/eta")
-    public OrderEtaResponse getEta(@PathVariable("orderId") Long orderId) {
+    public Map<String, Object> getEta(@PathVariable("orderId") Long orderId) {
         return orderService.getOrderEta(orderId);
     }
 }

@@ -1,30 +1,41 @@
 package com.example.food2luck.order.dto;
 
-import com.fasterxml.jackson.annotation.JsonProperty;
 import com.example.food2luck.order.entity.Order;
 
+import java.time.LocalDateTime;
+import java.util.List;
+
+/** A ticket: every order line that shares one display number in a session. */
 public class OrderTicketResponse {
-
-    @JsonProperty("order_id")
     public Long orderId;
-
-    @JsonProperty("display_number")
+    public Long sessionId;
     public Integer displayNumber;
-
     public Order.Status status;
-
-    @JsonProperty("queue_position")
+    /** Tickets still waiting ahead of this one. */
     public Integer queuePosition;
+    /** Minutes until ready, roughly. */
+    public Integer estimatedMinutes;
+    public Long truckId;
+    public String truckName;
+    public LocalDateTime createdAt;
+    public int totalPrice;
+    public List<Line> items;
 
-    public OrderTicketResponse(
-            Long orderId,
-            Integer displayNumber,
-            Order.Status status,
-            Integer queuePosition
-    ) {
-        this.orderId = orderId;
-        this.displayNumber = displayNumber;
-        this.status = status;
-        this.queuePosition = queuePosition;
+    public static class Line {
+        public Long orderId;
+        public Long menuId;
+        public String menuName;
+        public int quantity;
+        public int price;
+        public Order.Status status;
+
+        public Line(Long orderId, Long menuId, String menuName, int quantity, int price, Order.Status status) {
+            this.orderId = orderId;
+            this.menuId = menuId;
+            this.menuName = menuName;
+            this.quantity = quantity;
+            this.price = price;
+            this.status = status;
+        }
     }
 }

@@ -4,10 +4,10 @@ import java.util.List;
 
 public class TruckPublicDetailResponse {
 
-    public TruckInfo truck;
+    public TruckCard truck;
     public List<MenuInfo> menus;
 
-    public TruckPublicDetailResponse(TruckInfo truck, List<MenuInfo> menus) {
+    public TruckPublicDetailResponse(TruckCard truck, List<MenuInfo> menus) {
         this.truck = truck;
         this.menus = menus;
     }
@@ -31,6 +31,7 @@ public class TruckPublicDetailResponse {
     public static class MenuInfo {
         public Long menu_id;
         public String menu_name;
+        public String description;
         public int price;
         public String menu_image;
         public boolean is_available;
@@ -41,6 +42,7 @@ public class TruckPublicDetailResponse {
                         InventoryInfo inventory, List<OptionGroupInfo> optionGroups) {
             this.menu_id = menuId;
             this.menu_name = menuName;
+            this.description = null;
             this.price = price;
             this.menu_image = menuImage;
             this.is_available = isAvailable;
