@@ -78,7 +78,7 @@ public class BusinessSessionService {
         open.ifPresent(s -> {
             res.put("session_id", s.sessionId);
             res.put("start_time", s.startTime);
-            res.put("waiting_orders", orderRepository.countBySessionIdAndStatusIn(
+            res.put("waiting_orders", orderRepository.countTicketsBySessionIdAndStatusIn(
                     s.sessionId, List.of(Order.Status.ORDERED, Order.Status.COOKING)));
         });
         return res;

@@ -53,7 +53,9 @@ public interface OrderRepository extends JpaRepository<Order, Long> {
     @Query("SELECT COALESCE(MAX(o.displayNumber), 0) FROM Order o WHERE o.sessionId = :sessionId")
     int findMaxDisplayNumber(@Param("sessionId") Long sessionId);
 
-    int countBySessionIdAndStatusIn(Long sessionId, List<Order.Status> statuses);
+    /** Waiting tickets: lines of one cart share a display number. */
+    @Query("SELECT COUNT(DISTINCT o.displayNumber) FROM Order o WHERE o.sessionId = :sessionId AND o.status IN :statuses")
+    long countTicketsBySessionIdAndStatusIn(@Param("sessionId") Long sessionId, @Param("statuses") List<Order.Status> statuses);
 
     List<Order> findBySessionIdAndDisplayNumber(Long sessionId, Integer displayNumber);
 
